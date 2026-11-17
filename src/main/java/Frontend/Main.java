@@ -3,7 +3,7 @@ package Frontend;
 import javax.swing.*;
 
 public class Main {
-    public static void main(String[] args) {
+    void main() {
         SwingUtilities.invokeLater(() -> {
             JFrame window = new JFrame("Juan Odyssey");
             window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -17,3 +17,4 @@ public class Main {
         });
     }
 }
+

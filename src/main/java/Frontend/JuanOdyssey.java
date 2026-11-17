@@ -12,7 +12,9 @@ public class JuanOdyssey extends JPanel implements Runnable, KeyListener {
     public int anchoPantalla = 1000;
     public int altoPantalla = 700;
 
+    //Instanciar al jugador
     private Player player;
+
 
     public JuanOdyssey() {
         setPreferredSize(new Dimension(anchoPantalla, altoPantalla));
