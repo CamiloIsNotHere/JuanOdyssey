@@ -1,7 +1,6 @@
 package Controller;
 
 import Backend.Player;
-import Frontend.JuanOdyssey;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -28,6 +27,13 @@ public class Controller implements Runnable, KeyListener {
     public void run() {
         while (running) {
             player.moverJugador();
+            view.moverFondo();
+            view.moverEnemigos();
+            view.moverObjetos();
+            if (player.getVidas() == 0) {
+                running = false;
+                view.mostrarGameOver();
+            }
             view.repaint();
             try {
                 Thread.sleep(16);
