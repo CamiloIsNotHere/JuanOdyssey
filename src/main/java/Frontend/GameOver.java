@@ -44,6 +44,13 @@ public class GameOver extends JPanel {
 
         try {
             List<String> mejores = Ranking.mejores();
+            if (mejores.isEmpty()) {
+                JLabel sinPartidas = new JLabel("Aún no hay partidas registradas.");
+                sinPartidas.setForeground(Color.WHITE);
+                sinPartidas.setFont(new Font("Arial", Font.PLAIN, 18));
+                sinPartidas.setAlignmentX(CENTER_ALIGNMENT);
+                add(sinPartidas);
+            }
             for (int i = 0; i < mejores.size(); i++) {
                 String[] partida = mejores.get(i).split(";");
                 JLabel fila = new JLabel((i + 1) + ". " + partida[0] + " - " + partida[1] + " puntos");

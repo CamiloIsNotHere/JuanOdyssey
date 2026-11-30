@@ -1,8 +1,8 @@
 package Frontend;
 
-import Backend.Player;
 import Backend.Enemigo;
 import Backend.Objeto;
+import Backend.Player;
 import Backend.Ranking;
 
 import javax.imageio.ImageIO;
@@ -15,14 +15,14 @@ import java.util.List;
 
 public class JuanOdyssey extends JPanel {
     //Dimesiones Pantalla
-    public int anchoPantalla = 1200;
-    public int altoPantalla = 900;
+    private final int anchoPantalla;
+    private final int altoPantalla;
 
     //Instanciar al jugador
     private final Player player;
     private final List<Enemigo> enemigos = new ArrayList<>();
     private final List<Objeto> objetos = new ArrayList<>();
-    private UI ui;
+    private final UI ui;
     private BufferedImage fondo;
     private final JFrame ventana;
     private final Runnable reiniciarJuego;
@@ -55,9 +55,11 @@ public class JuanOdyssey extends JPanel {
     }
 
     public void moverEnemigos() {
-        if (System.currentTimeMillis() - ultimoEnemigo > 2000) {
-            int[] carriles = {280, 390, 520, 650};
-            int y = carriles[(int) (Math.random() * carriles.length)];
+        int nivel = getAumentoVelocidad();
+        long intervaloEnemigos = Math.max(1200, 2000 - nivel * 160L);
+        if (System.currentTimeMillis() - ultimoEnemigo > intervaloEnemigos) {
+            int carril = (int) (Math.random() * Player.getCantidadCarriles());
+            int y = Player.getCentroCarril(carril) - 45;
             enemigos.add(new Enemigo(anchoPantalla, y, 5));
             ultimoEnemigo = System.currentTimeMillis();
         }
@@ -66,8 +68,8 @@ public class JuanOdyssey extends JPanel {
 
     public void moverObjetos() {
         if (System.currentTimeMillis() - ultimoObjeto > 2500) {
-            int[] carriles = {player.getY(), 390, 520, 650};
-            int y = carriles[(int) (Math.random() * carriles.length)];
+            int carril = (int) (Math.random() * Player.getCantidadCarriles());
+            int y = Player.getCentroCarril(carril) - 20;
             int tipo = (int) (Math.random() * 3);
             objetos.add(new Objeto(anchoPantalla, y, tipo));
             ultimoObjeto = System.currentTimeMillis();
@@ -86,23 +88,22 @@ public class JuanOdyssey extends JPanel {
 
     private int getAumentoVelocidad() {
         long segundos = (System.currentTimeMillis() - inicio) / 1000;
-        return (int) (segundos / 25) * 7;
+        return (int) Math.min(segundos / 20, 5);
     }
 
     public void mostrarGameOver() {
         if (!guardado) {
             long segundos = (System.currentTimeMillis() - inicio) / 1000;
-            puntos += calcularBono(segundos / 30);
+            puntos += (int) (segundos / 30) * 10;
             guardado = true;
-            long tiempo = segundos;
             SwingUtilities.invokeLater(() -> {
                 String error = "";
                 try {
-                    Ranking.guardar(nombre, puntos, tiempo);
+                    Ranking.guardar(nombre, puntos, segundos);
                 } catch (IllegalStateException e) {
                     error = e.getMessage();
                 }
-                ventana.setContentPane(new GameOver(nombre, puntos, tiempo, error,
+                ventana.setContentPane(new GameOver(nombre, puntos, segundos, error,
                         () -> {
                             ventana.setContentPane(new Menu(ventana));
                             ventana.revalidate();
@@ -111,11 +112,6 @@ public class JuanOdyssey extends JPanel {
                 ventana.revalidate();
             });
         }
-    }
-
-    private int calcularBono(long intervalos) {
-        if (intervalos == 0) return 0;
-        return 10 + calcularBono(intervalos - 1);
     }
 
     public void GetBackground(){
@@ -138,9 +134,6 @@ public class JuanOdyssey extends JPanel {
         ui.draw(g, puntos);
 
 
-        g.setColor(Color.white);
-        g.setFont(new Font("Arial", Font.BOLD, 20));
-        g.drawString("Puntos: ", 190, 30);
         for (Enemigo enemigo : enemigos) {
             enemigo.draw(g);
         }

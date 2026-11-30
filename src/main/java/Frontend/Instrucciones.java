@@ -1,45 +1,75 @@
 package Frontend;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.net.URL;
 
 public class Instrucciones extends JPanel {
+    private final JFrame ventana;
+    private final String[] imagenes = {
+            "/Instrucciones/image (1).png",
+            "/Instrucciones/image (2).png",
+            "/Instrucciones/image.png",
+            "/Instrucciones/image (4).png",
+            "/Instrucciones/image (5).png",
+            "/Instrucciones/image (6).png",
+            "/Instrucciones/image (7).png",
+            "/Instrucciones/image (8).png",
+            "/Instrucciones/image (9).png"
+    };
+    private final JLabel imagen = new JLabel();
+    private final JButton siguiente = new JButton("Siguiente");
+    private int indice;
+
     public Instrucciones(JFrame ventana) {
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        this.ventana = ventana;
+        setLayout(new BorderLayout(10, 10));
         setBackground(new Color(70, 40, 25));
-        setBorder(BorderFactory.createEmptyBorder(150, 220, 150, 220));
+        setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));
 
-        JLabel titulo = new JLabel("INSTRUCCIONES");
-        titulo.setForeground(Color.WHITE);
-        titulo.setFont(new Font("Arial", Font.BOLD, 36));
-        titulo.setAlignmentX(CENTER_ALIGNMENT);
-        add(titulo);
-        add(Box.createVerticalStrut(40));
+        imagen.setHorizontalAlignment(SwingConstants.CENTER);
+        add(imagen, BorderLayout.CENTER);
 
-        JTextArea texto = new JTextArea(
-                "A/D o flechas izquierda/derecha: mueve el fondo.\n" +
-                "W/S o flechas arriba/abajo: cambia de carril.\n\n" +
-                "Murciélago: quita una vida al chocar con Juan.\n" +
-                "Moneda: suma 100 puntos.\n" +
-                "Herradura: protege durante 5 segundos y suma 50 puntos.\n" +
-                "Corazón: recupera una vida y suma 25 puntos.\n" +
-                "Sobrevive para recibir 10 puntos cada 30 segundos.");
-        texto.setEditable(false);
-        texto.setLineWrap(true);
-        texto.setWrapStyleWord(true);
-        texto.setOpaque(false);
-        texto.setForeground(Color.WHITE);
-        texto.setFont(new Font("Arial", Font.PLAIN, 22));
-        texto.setAlignmentX(CENTER_ALIGNMENT);
-        add(texto);
-        add(Box.createVerticalStrut(35));
+        JPanel botones = new JPanel();
+        botones.setOpaque(false);
+        siguiente.addActionListener(e -> avanzar());
+        botones.add(siguiente);
+        add(botones, BorderLayout.SOUTH);
 
-        JButton volver = new JButton("Volver al menú");
-        volver.setAlignmentX(CENTER_ALIGNMENT);
-        volver.addActionListener(e -> {
+        mostrarImagen();
+    }
+
+    private void avanzar() {
+        if (indice == imagenes.length - 1) {
             ventana.setContentPane(new Menu(ventana));
             ventana.revalidate();
-        });
-        add(volver);
+            return;
+        }
+
+        indice++;
+        mostrarImagen();
+        if (indice == imagenes.length - 1) {
+            siguiente.setText("Volver al menú");
+        }
+    }
+
+    private void mostrarImagen() {
+        URL recurso = getClass().getResource(imagenes[indice]);
+        if (recurso == null) {
+            throw new IllegalStateException("No se encontró la imagen: " + imagenes[indice]);
+        }
+
+        try {
+            BufferedImage original = ImageIO.read(recurso);
+            double escala = Math.min(1100.0 / original.getWidth(), 750.0 / original.getHeight());
+            int ancho = (int) (original.getWidth() * escala);
+            int alto = (int) (original.getHeight() * escala);
+            imagen.setIcon(new ImageIcon(original.getScaledInstance(ancho, alto, Image.SCALE_SMOOTH)));
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo cargar la imagen: " + imagenes[indice], e);
+        }
     }
 }

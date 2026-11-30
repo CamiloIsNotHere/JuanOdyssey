@@ -1,18 +1,18 @@
 package Backend;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
-import java.util.List;
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-public class Player implements KeyListener {
+public class Player {
     private final int x = 100;
-    private int y = 280;
-    private final List<Integer> carriles = List.of(280, 390, 520, 650);
+    private static final int[] CENTROS_CARRILES = {355, 434, 521, 610, 703};
+    private static final int CENTRO_CABALLO = 53;
+    private int y = CENTROS_CARRILES[0] - CENTRO_CABALLO;
     private int carrilActual;
     private boolean leftPressed;
     private boolean rightPressed;
@@ -21,33 +21,29 @@ public class Player implements KeyListener {
     private int vidas = 3;
     private long escudoHasta;
 
-    public BufferedImage run1, run2, run3, run4, run5, run6, run7, run8;
+    private final BufferedImage[] frames = new BufferedImage[8];
     private final int width = 195;
     private final int height = 126;
     private int spriteCounter = 0;
     private int spriteNum = 1;
 
     public Player() {
-        GetPlayerSprite();
+        cargarSprites();
     }
 
-    public void GetPlayerSprite(){
+    private void cargarSprites() {
         try {
-            run1 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run1.png"));
-            run2 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run2.png"));
-            run3 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run3.png"));
-            run4 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run4.png"));
-            run5 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run5.png"));
-            run6 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run6.png"));
-            run7 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run7.png"));
-            run8 = ImageIO.read(getClass().getResource("/Sprites/Juan/Corriendo/run8.png"));
-        }catch (IOException e){
+            for (int i = 0; i < frames.length; i++) {
+                String ruta = "/Sprites/Juan/Corriendo/run" + (i + 1) + ".png";
+                frames[i] = ImageIO.read(getClass().getResource(ruta));
+            }
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     public void moverJugador() {
-        int destinoY = carriles.get(carrilActual);
+        int destinoY = CENTROS_CARRILES[carrilActual] - CENTRO_CABALLO;
         if (y < destinoY) {
             y = Math.min(y + 8, destinoY);
         } else if (y > destinoY) {
@@ -57,11 +53,8 @@ public class Player implements KeyListener {
         if (leftPressed || rightPressed) {
             spriteCounter++;
             if (spriteCounter > 8) {
-                spriteNum++;
                 spriteCounter = 0;
-                if (spriteNum > 8) {
-                    spriteNum = 1;
-                }
+                spriteNum = spriteNum % frames.length + 1;
             }
         } else {
             spriteNum = 1;
@@ -75,8 +68,12 @@ public class Player implements KeyListener {
         return 0;
     }
 
-    public int getY() {
-        return y;
+    public static int getCantidadCarriles() {
+        return CENTROS_CARRILES.length;
+    }
+
+    public static int getCentroCarril(int carril) {
+        return CENTROS_CARRILES[carril];
     }
 
     public int getVidas() {
@@ -84,7 +81,7 @@ public class Player implements KeyListener {
     }
 
     public boolean chocaCon(int x, int y, int ancho, int alto) {
-        return new Rectangle(this.x, this.y, width, height)
+        return new Rectangle(this.x, this.y, 100, 100)
                 .intersects(new Rectangle(x, y, ancho, alto));
     }
 
@@ -108,61 +105,42 @@ public class Player implements KeyListener {
         }
     }
 
-    @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_A || e.getKeyCode() == KeyEvent.VK_LEFT) {
-            leftPressed = true;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_D || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-            rightPressed = true;
-        }
-        if ((e.getKeyCode() == KeyEvent.VK_W || e.getKeyCode() == KeyEvent.VK_UP) && !upPressed) {
-            carrilActual = Math.max(0, carrilActual - 1);
-            upPressed = true;
-        }
-        if ((e.getKeyCode() == KeyEvent.VK_S || e.getKeyCode() == KeyEvent.VK_DOWN) && !downPressed) {
-            carrilActual = Math.min(carriles.size() - 1, carrilActual + 1);
-            downPressed = true;
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> leftPressed = true;
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> rightPressed = true;
+            case KeyEvent.VK_W, KeyEvent.VK_UP -> {
+                if (!upPressed) {
+                    carrilActual = Math.max(0, carrilActual - 1);
+                    upPressed = true;
+                }
+            }
+            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> {
+                if (!downPressed) {
+                    carrilActual = Math.min(CENTROS_CARRILES.length - 1, carrilActual + 1);
+                    downPressed = true;
+                }
+            }
         }
     }
 
-    @Override
     public void keyReleased(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_A || e.getKeyCode() == KeyEvent.VK_LEFT) {
-            leftPressed = false;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_D || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-            rightPressed = false;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_W || e.getKeyCode() == KeyEvent.VK_UP) {
-            upPressed = false;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_S || e.getKeyCode() == KeyEvent.VK_DOWN) {
-            downPressed = false;
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> leftPressed = false;
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> rightPressed = false;
+            case KeyEvent.VK_W, KeyEvent.VK_UP -> upPressed = false;
+            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> downPressed = false;
         }
     }
 
     public void draw(Graphics g) {
         if (tieneEscudo()) {
-            g.setColor(java.awt.Color.CYAN);
+            g.setColor(Color.CYAN);
             g.drawOval(x - 5, y - 5, width + 10, height + 10);
         }
-        BufferedImage image = switch (spriteNum) {
-            case 2 -> run2;
-            case 3 -> run3;
-            case 4 -> run4;
-            case 5 -> run5;
-            case 6 -> run6;
-            case 7 -> run7;
-            case 8 -> run8;
-            default -> run1;
-        };
+        BufferedImage image = frames[spriteNum - 1];
         if (image != null) {
             g.drawImage(image, x, y, width, height, null);
         }
-    }
-
-    @Override
-    public void keyTyped(KeyEvent e) {
     }
 }

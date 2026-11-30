@@ -4,6 +4,7 @@ import Backend.Ranking;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class RankingVista extends JPanel {
     public RankingVista(JFrame ventana) {
@@ -19,8 +20,16 @@ public class RankingVista extends JPanel {
         add(Box.createVerticalStrut(25));
 
         try {
+            List<String> mejores = Ranking.mejores();
+            if (mejores.isEmpty()) {
+                JLabel sinPartidas = new JLabel("Aún no hay partidas. ¡Juega una para aparecer aquí!");
+                sinPartidas.setForeground(Color.WHITE);
+                sinPartidas.setFont(new Font("Arial", Font.PLAIN, 18));
+                sinPartidas.setAlignmentX(CENTER_ALIGNMENT);
+                add(sinPartidas);
+            }
             int lugar = 1;
-            for (String linea : Ranking.mejores()) {
+            for (String linea : mejores) {
                 String[] partida = linea.split(";");
                 JLabel fila = new JLabel(lugar++ + ". " + partida[0] + " - " + partida[1] + " puntos");
                 fila.setForeground(Color.WHITE);

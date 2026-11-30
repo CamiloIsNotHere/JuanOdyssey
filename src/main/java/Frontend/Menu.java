@@ -11,7 +11,10 @@ import java.net.URL;
 public class Menu extends JPanel {
     private final BufferedImage fondo = cargar("/Sprites/Fondo.png");
     private final BufferedImage caballo = cargar("/Sprites/Juan/Corriendo/run1.png");
-    private final BufferedImage logo = cargar("/Sprites/Universidad Pixelada y Acreditación Institucional.png");
+    private final BufferedImage logoUniversidad = cargar("/Sprites/Universidad Pixelada y Acreditación Institucional.png");
+    private final BufferedImage logoJuego = cargar("/Logo.png");
+    private final BufferedImage integrantes = cargar("/IntegrantesTDP.png");
+    private final BufferedImage cartelMenu = cargar("/CartelMenu.png");
     private final Font fuente;
 
     public Menu(JFrame ventana) {
@@ -75,36 +78,10 @@ public class Menu extends JPanel {
         super.paintComponent(g);
         g.drawImage(fondo, 0, 0, getWidth(), getHeight(), null);
         g.drawImage(caballo, 25, 455, 400, 280, null);
-        g.drawImage(logo, 45, 30, 330, 90, null);
+        g.drawImage(logoUniversidad, 45, 30, 330, 100, null);
+        g.drawImage(logoJuego, 420, 25, 360, 201, null);
 
-        g.setFont(fuente.deriveFont(38f));
-        g.setColor(Color.WHITE);
-        g.drawString("JUAN", 485, 165);
-        g.setFont(fuente.deriveFont(22f));
-        g.setColor(Color.ORANGE);
-        g.drawString("SIMULATOR", 435, 225);
-
-        g.setColor(new Color(70, 38, 22, 190));
-        g.fillRoundRect(800, 230, 350, 205, 20, 20);
-        g.setFont(fuente.deriveFont(10f));
-        g.setColor(Color.WHITE);
-        g.drawString("INTEGRANTES", 835, 270);
-        g.drawString("Andres Camilo Bravo Henrnadez", 820, 310);
-        g.drawString("Maicol Estiben Tamayo", 820, 345);
-        g.drawString("Samuel Colorado Ocampo", 820, 380);
-        // Cambia esta materia aqui para usar el nombre de otra asignatura.
-        g.drawString("Materia: Tecnicas de Programacion", 820, 415);
-
-        g.setColor(new Color(93, 49, 26));
-        g.fillRoundRect(890, 600, 250, 170, 20, 20);
-        g.setColor(new Color(255, 220, 150));
-        g.fillRoundRect(900, 610, 230, 150, 18, 18);
-        g.setColor(new Color(55, 35, 22));
-        g.setFont(fuente.deriveFont(10f));
-        g.drawString("El simulador", 925, 655);
-        g.drawString("del caballo", 930, 685);
-        g.drawString("mas famoso:", 925, 715);
-        g.setFont(fuente.deriveFont(12f));
-        g.drawString("¡Juan!", 970, 745);
+        g.drawImage(integrantes, 800, 230, 350, 205, null);
+        g.drawImage(cartelMenu, 890, 600, 250, 170, null);
     }
 }

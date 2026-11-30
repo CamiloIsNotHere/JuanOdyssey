@@ -33,17 +33,44 @@ public class Ranking {
             throw new IllegalStateException("No se pudo leer el ranking.", e);
         }
 
-        for (int i = 0; i < partidas.size(); i++) {
-            for (int j = i + 1; j < partidas.size(); j++) {
-                int puntosI = Integer.parseInt(partidas.get(i).split(";")[1]);
-                int puntosJ = Integer.parseInt(partidas.get(j).split(";")[1]);
-                if (puntosJ > puntosI) {
-                    String temporal = partidas.get(i);
-                    partidas.set(i, partidas.get(j));
-                    partidas.set(j, temporal);
-                }
+        mergeSort(partidas, 0, partidas.size() - 1);
+        return partidas.subList(0, Math.min(3, partidas.size()));
+    }
+
+    private static void mergeSort(List<String> partidas, int izquierda, int derecha) {
+        if (izquierda < derecha) {
+            int medio = izquierda + (derecha - izquierda) / 2;
+            mergeSort(partidas, izquierda, medio);
+            mergeSort(partidas, medio + 1, derecha);
+            mezclar(partidas, izquierda, medio, derecha);
+        }
+    }
+
+    private static void mezclar(List<String> partidas, int izquierda, int medio, int derecha) {
+        String[] temporal = new String[derecha - izquierda + 1];
+        int i = izquierda;
+        int j = medio + 1;
+        int k = 0;
+
+        while (i <= medio && j <= derecha) {
+            if (obtenerPuntos(partidas.get(i)) >= obtenerPuntos(partidas.get(j))) {
+                temporal[k++] = partidas.get(i++);
+            } else {
+                temporal[k++] = partidas.get(j++);
             }
         }
-        return partidas.subList(0, Math.min(3, partidas.size()));
+        while (i <= medio) {
+            temporal[k++] = partidas.get(i++);
+        }
+        while (j <= derecha) {
+            temporal[k++] = partidas.get(j++);
+        }
+        for (int indice = 0; indice < temporal.length; indice++) {
+            partidas.set(izquierda + indice, temporal[indice]);
+        }
+    }
+
+    private static int obtenerPuntos(String partida) {
+        return Integer.parseInt(partida.split(";")[1]);
     }
 }

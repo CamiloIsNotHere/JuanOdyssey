@@ -1,11 +1,12 @@
 package Controller;
 
 import Backend.Player;
+import Frontend.JuanOdyssey;
 
+import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 
-public class Controller implements Runnable, KeyListener {
+public class Controller extends KeyAdapter implements Runnable {
     private final Player player;
     private final JuanOdyssey view;
     private boolean running;
@@ -52,9 +53,5 @@ public class Controller implements Runnable, KeyListener {
     @Override
     public void keyReleased(KeyEvent e) {
         player.keyReleased(e);
-    }
-
-    @Override
-    public void keyTyped(KeyEvent e) {
     }
 }

@@ -67,7 +67,7 @@ public class Registro extends JPanel {
         juego.addKeyListener(control);
         ventana.setContentPane(juego);
         ventana.revalidate();
-        juego.requestFocusInWindow();
+        SwingUtilities.invokeLater(juego::requestFocusInWindow);
         control.start();
     }
 }
