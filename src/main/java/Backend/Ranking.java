@@ -7,9 +7,20 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Guarda partidas y obtiene las tres puntuaciones más altas.
+ */
 public class Ranking {
-    private static final Path ARCHIVO = Path.of("ranking.txt");
+    private static Path ARCHIVO = Path.of("ranking.txt");
 
+    /**
+     * Añade una partida al archivo de ranking.
+     *
+     * @param nombre nombre del jugador
+     * @param puntos puntuación obtenida
+     * @param segundos duración de la partida en segundos
+     * @throws IllegalStateException si no se puede escribir el archivo
+     */
     public static void guardar(String nombre, int puntos, long segundos) {
         String linea = nombre.replace(";", "") + ";" + puntos + ";" + segundos + System.lineSeparator();
         try {
@@ -19,13 +30,30 @@ public class Ranking {
         }
     }
 
+    /**
+     * Lee las partidas y devuelve las tres mejor puntuadas.
+     *
+     * @return partidas ordenadas de mayor a menor puntuación
+     * @throws IllegalStateException si no se puede leer el archivo
+     */
     public static List<String> mejores() {
         List<String> partidas = new ArrayList<>();
         try {
             if (Files.exists(ARCHIVO)) {
                 for (String linea : Files.readAllLines(ARCHIVO)) {
                     if (!linea.isBlank()) {
-                        partidas.add(linea);
+                        String[] datos = linea.split(";", -1);
+                        try {
+                            if (datos.length == 3 && !datos[0].isBlank()) {
+                                Integer.parseInt(datos[1]);
+                                Long.parseLong(datos[2]);
+                                partidas.add(linea);
+                            } else {
+                                System.err.println("Se omitió una partida inválida del ranking.");
+                            }
+                        } catch (NumberFormatException e) {
+                            System.err.println("Se omitió una partida inválida del ranking: " + linea);
+                        }
                     }
                 }
             }
@@ -37,6 +65,13 @@ public class Ranking {
         return partidas.subList(0, Math.min(3, partidas.size()));
     }
 
+    /**
+     * Ordena las partidas por puntuación mediante Merge Sort.
+     *
+     * @param partidas partidas que se ordenarán
+     * @param izquierda inicio del rango que se ordenará
+     * @param derecha límite del rango que se ordenará
+     */
     private static void mergeSort(List<String> partidas, int izquierda, int derecha) {
         if (izquierda < derecha) {
             int medio = izquierda + (derecha - izquierda) / 2;
@@ -46,6 +81,14 @@ public class Ranking {
         }
     }
 
+    /**
+     * Combina dos rangos ordenados de partidas.
+     *
+     * @param partidas lista que contiene los rangos
+     * @param izquierda inicio del primer rango
+     * @param medio límite del primer rango
+     * @param derecha límite del segundo rango
+     */
     private static void mezclar(List<String> partidas, int izquierda, int medio, int derecha) {
         String[] temporal = new String[derecha - izquierda + 1];
         int i = izquierda;
@@ -70,6 +113,12 @@ public class Ranking {
         }
     }
 
+    /**
+     * Extrae la puntuación de una línea del archivo de ranking.
+     *
+     * @param partida línea con los datos separados por punto y coma
+     * @return puntuación de la partida
+     */
     private static int obtenerPuntos(String partida) {
         return Integer.parseInt(partida.split(";")[1]);
     }

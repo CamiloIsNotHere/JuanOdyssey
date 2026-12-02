@@ -6,7 +6,20 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Pantalla de fin de partida con el resultado, el ranking y las opciones de navegación.
+ */
 public class GameOver extends JPanel {
+    /**
+     * Construye la pantalla de fin de una partida.
+     *
+     * @param nombre nombre del jugador
+     * @param puntos puntuación obtenida
+     * @param segundos duración de la partida
+     * @param errorGuardar mensaje del error al guardar, o texto vacío si no hubo error
+     * @param menu acción para volver al menú
+     * @param reiniciar acción para comenzar otra partida
+     */
     public GameOver(String nombre, int puntos, long segundos, String errorGuardar,
                     Runnable menu, Runnable reiniciar) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));

@@ -6,11 +6,19 @@ import Controller.Controller;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Pantalla para ingresar el nombre e iniciar una partida.
+ */
 public class Registro extends JPanel {
-    private final JFrame ventana;
-    private final JTextField nombre = new JTextField(20);
-    private final JLabel error = new JLabel(" ");
+    private JFrame ventana;
+    private JTextField nombre = new JTextField(20);
+    private JLabel error = new JLabel(" ");
 
+    /**
+     * Crea el formulario de registro del jugador.
+     *
+     * @param ventana ventana principal del juego
+     */
     public Registro(JFrame ventana) {
         this.ventana = ventana;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -49,6 +57,9 @@ public class Registro extends JPanel {
         add(volver);
     }
 
+    /**
+     * Valida el nombre ingresado y comienza la partida si es válido.
+     */
     private void iniciarJuego() {
         String jugadorNombre = nombre.getText().trim();
         if (jugadorNombre.isEmpty()) {
@@ -59,6 +70,11 @@ public class Registro extends JPanel {
         iniciarJuego(jugadorNombre);
     }
 
+    /**
+     * Crea los componentes de una partida y comienza su ciclo de actualización.
+     *
+     * @param jugadorNombre nombre del jugador
+     */
     private void iniciarJuego(String jugadorNombre) {
         Player jugador = new Player();
         JuanOdyssey juego = new JuanOdyssey(jugador, 1200, 900, jugadorNombre,

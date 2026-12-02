@@ -6,7 +6,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Muestra las tres mejores puntuaciones guardadas y un botón para volver.
+ */
 public class RankingVista extends JPanel {
+    /**
+     * Construye la pantalla de ranking.
+     *
+     * @param ventana ventana principal del juego
+     */
     public RankingVista(JFrame ventana) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(new Color(70, 40, 25));
